@@ -189,6 +189,12 @@ svg{display:block}
 .tools .ib{width:46px;height:46px}
 .cray{width:42px;height:42px;flex:none;border-radius:50%;background:var(--c);box-shadow:0 4px 0 rgba(31,42,68,.22)}
 .cray.on{outline:4px solid #fff;outline-offset:2px}
+@media(max-height:480px){
+.sky,.slate{min-height:0}
+.tr{display:grid;grid-template:auto 1fr/minmax(0,1fr) auto}
+.slate{grid-row:span 2}
+.tools{display:grid;grid-template-columns:repeat(4,auto);align-content:center}
+}
 </style>
 <main id="game" hidden>
  <div class="guide">
@@ -290,6 +296,7 @@ const LET=[
 ['Џ','џе',[['џип','🚙']]],
 ['Ш','ше',[['шаргарепа','🥕'],['шкољка','🐚'],['шешир','👒']]]
 ];
+console.assert(LET.length===30&&LET.every(([u,,ws])=>ws.every(([w])=>/^[а-шђјљњћџ]+$/.test(w)&&w[0].toUpperCase()===u)),'LET: реч није ћирилична или не почиње својим словом');
 const UP=LET.map(l=>l[0]);
 const COLS=[['#ef476f','#fff'],['#f77f00','#fff'],['#ffd23f','#1f2a44'],['#1fa968','#fff'],['#3a86ff','#fff'],['#8f5bea','#fff'],['#e0399b','#fff'],['#0096c7','#fff']];
 const idx=u=>UP.indexOf(u);
@@ -306,7 +313,6 @@ const PER=5;
 const PRAISE=['Браво!','Одлично!','Супер!','Тако је!','Свака част!','Баш си паметан!'];
 const PRESETS=[['Сва слова',UP],['Самогласници',['А','Е','И','О','У']],['За почетак',['А','Е','И','О','У','М','Т','П','С','Л','Н']],['Посебна српска',['Ђ','Ј','Љ','Њ','Ћ','Џ']]];
 const IC={
- spk:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>',
  l:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" stroke="currentColor" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  r:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" stroke="currentColor" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  star:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z" fill="#ffc531" stroke="#e39b00" stroke-width="1.3" stroke-linejoin="round"/></svg>',
@@ -320,7 +326,7 @@ const LATM={'А':'A','Б':'B','В':'V','Г':'G','Д':'D','Ђ':'Đ','Е':'E','Ж'
 const TTS='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
 const KEY='azbukica-v1';
 let S={stars:0,seen:[],sel:UP.slice(),opts:3,sound:true,lower:false,rate:0.85,voice:'',miss:{}};
-let V=null,latin=false,AC=null,R={},sayId=0,last='',curU=null;
+let V=null,latin=false,AC=null,R={},sayId=0,pend=null,last='',curU=null;
 const T=[];
 const later=(f,ms)=>{T.push(setTimeout(f,ms))};
 const rnd=n=>Math.floor(Math.random()*n);
@@ -378,8 +384,11 @@ function voiceInfo(){
 }
 function owl(on){document.querySelectorAll('.owl').forEach(o=>o.classList.toggle('talk',on))}
 function say(t,done){
+ /* прекинут говор ипак мора да настави игру, иначе остане закључана */
+ while(pend){const p=pend;pend=null;p()}
+ pend=done;
  const my=++sayId;let fired=false;
- const fin=()=>{if(fired||my!==sayId)return;fired=true;owl(false);if(done)done()};
+ const fin=()=>{if(fired||my!==sayId)return;fired=true;pend=null;owl(false);if(done)done()};
  if(!S.sound||!TTS){if(done)later(fin,1100);return}
  try{
   if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();
@@ -442,7 +451,7 @@ function finish(n,again){
 /* ---------- навигација ---------- */
 function stopAll(){
  if(R.stop)R.stop();R={};
- T.splice(0).forEach(clearTimeout);sayId++;owl(false);
+ T.splice(0).forEach(clearTimeout);sayId++;pend=null;owl(false);
  if(TTS)try{speechSynthesis.cancel()}catch(e){}
 }
 function go(id,arg){
@@ -495,13 +504,13 @@ function card(u){
 
 /* ---------- Чуј и нађи / Прво слово ---------- */
 function quiz(mode){
- const total=8;let i=0,earned=0;
+ const total=8;let i=0;
  R={busy:false,replay:()=>{}};
  dots(total,0);
  const next=()=>{
-  if(i>=total){finish(earned,()=>go(mode));return}
+  if(i>=total){finish(total,()=>go(mode));return}
   R.busy=false;
-  const t=target(),opts=choices(t,S.opts),w=pick(clearW(t)),voice=S.sound&&TTS;let wrong=false;
+  const t=target(),opts=choices(t,S.opts),w=pick(clearW(t)),voice=S.sound&&TTS&&V;let wrong=false;
   if(mode==='find'){
    bub(voice?'Слушај и додирни слово које чујеш.':`Пронађи слово ${show(t)} (прочитајте детету наглас).`);
    R.replay=()=>say(`Пронађи слово ${nm(t)}.`);
@@ -518,7 +527,7 @@ function quiz(mode){
    if(u===t){
     R.busy=true;b.classList.add('yes');bs.forEach(x=>{if(x!==b)x.classList.add('off')});
     if(!wrong)missAdd(t,-1);
-    sfx.ok();confetti();earned++;addStars(1);i++;dots(total,i);
+    sfx.ok();confetti();addStars(1);i++;dots(total,i);
     const pr=pick(PRAISE);
     if(mode==='first'){$('#wd').innerHTML=hl(w[0]);say(`${pr} ${cap(w[0])} почиње словом ${nm(t)}.`,()=>later(next,350))}
     else say(`${pr} То је ${nm(t)}, као ${ex(t)[0]}.`,()=>later(next,350));
@@ -612,9 +621,11 @@ function trace(start){
  const CR=['#ef476f','#f77f00','#1fa968','#3a86ff'];let ink=CR[3];
  stage.innerHTML=`<div class="tr"><div class="slate" id="slate"><canvas id="cg"></canvas><canvas id="ci" aria-label="Табла за писање"></canvas></div><div class="meter"><i id="mt"></i></div>
  <div class="tools"><button class="ib" id="tp" aria-label="Претходно слово">${IC.l}</button>${CR.map(c=>`<button class="cray${c===ink?' on':''}" data-c="${c}" style="--c:${c}" aria-label="Бојица"></button>`).join('')}<button class="ib" id="tc" aria-label="Обриши">${IC.erase}</button><button class="ib" id="tn" aria-label="Следеће слово">${IC.r}</button></div></div>`;
- const slate=$('#slate'),cg=$('#cg'),ci=$('#ci'),mt=$('#mt'),CELL=6,GOAL=.72;
- let W=0,H=0,mask=null,cov=null,cols=0,rows=0,total=0,got=0,brush=20,done=false,down=false,lx=0,ly=0;
+ const slate=$('#slate'),cg=$('#cg'),ci=$('#ci'),mt=$('#mt'),CELL=6,GOAL=.72,MESS=1.7; /* shortcut: MESS (боја ван слова / површина слова) је израчунат, не испробан са децом; повећати ако одбија уредна слова */
+ let W=0,H=0,mask=null,cov=null,cols=0,rows=0,total=0,got=0,brush=20,done=false,out=0;
+ const tips=new Map(); /* сваки прст црта своју линију, па длан не прави скокове */
  const cur=()=>P[li];
+ const reset=()=>{if(cov)cov.fill(0);got=out=0;done=false;mt.style.width='0%';$('#tn').classList.remove('pulse');$('#tc').classList.remove('pulse')};
  const setup=()=>{
   const r=slate.getBoundingClientRect();W=Math.round(r.width);H=Math.round(r.height);if(W<20||H<20)return;
   const dpr=Math.min(2,window.devicePixelRatio||1);
@@ -631,13 +642,13 @@ function trace(start){
   const mk=document.createElement('canvas');mk.width=W;mk.height=H;const k=mk.getContext('2d');
   k.font=g.font;k.textAlign='center';k.textBaseline='alphabetic';k.fillStyle='#000';k.fillText(ch,x,y);
   const d=k.getImageData(0,0,W,H).data;
-  cols=Math.ceil(W/CELL);rows=Math.ceil(H/CELL);mask=new Uint8Array(cols*rows);cov=new Uint8Array(cols*rows);total=0;got=0;done=false;
+  cols=Math.ceil(W/CELL);rows=Math.ceil(H/CELL);mask=new Uint8Array(cols*rows);cov=new Uint8Array(cols*rows);total=0;reset();
   for(let rr=0;rr<rows;rr++)for(let cc=0;cc<cols;cc++){const px=Math.min(W-1,cc*CELL+3),py=Math.min(H-1,rr*CELL+3);if(d[(py*W+px)*4+3]>110){mask[rr*cols+cc]=1;total++}}
-  brush=Math.max(16,fs*.12);mt.style.width='0%';
+  brush=Math.max(16,fs*.12);
  };
  const mark=(x,y)=>{
   const rad=brush*.6,c0=Math.max(0,Math.floor((x-rad)/CELL)),c1=Math.min(cols-1,Math.floor((x+rad)/CELL)),r0=Math.max(0,Math.floor((y-rad)/CELL)),r1=Math.min(rows-1,Math.floor((y+rad)/CELL));
-  for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){const n=r*cols+c;if(mask[n]&&!cov[n]){const dx=c*CELL+3-x,dy=r*CELL+3-y;if(dx*dx+dy*dy<=rad*rad){cov[n]=1;got++}}}
+  for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){const n=r*cols+c;if(!cov[n]){const dx=c*CELL+3-x,dy=r*CELL+3-y;if(dx*dx+dy*dy<=rad*rad){cov[n]=1;mask[n]?got++:out++}}}
  };
  const seg=(x0,y0,x1,y1)=>{
   if(!mask)return;
@@ -645,16 +656,19 @@ function trace(start){
   const n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)/(CELL/2)));for(let k=0;k<=n;k++)mark(x0+(x1-x0)*k/n,y0+(y1-y0)*k/n);
  };
  const win=()=>{sfx.ok();confetti(40);addStars(1);$('#tn').classList.add('pulse');say(`${pick(PRAISE)} Написао си слово ${nm(cur())}!`)};
- const upd=fin=>{const p=total?got/total:0;mt.style.width=Math.min(100,p/GOAL*100)+'%';if(!done&&((fin&&p>=GOAL)||p>=.9)){done=true;win()}};
+ const upd=fin=>{const p=total?got/total:0;mt.style.width=Math.min(100,p/GOAL*100)+'%';if(!fin||done||p<GOAL)return;
+  if(out<=total*MESS){done=true;win()}
+  else if(!$('#tc').classList.contains('pulse')){$('#tc').classList.add('pulse');bub('Обриши гумицом, па обоји само слово.');say('Обриши гумицом, па обоји само слово.')}
+ };
  const pt=e=>{const r=ci.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
- ci.addEventListener('pointerdown',e=>{e.preventDefault();down=true;try{ci.setPointerCapture(e.pointerId)}catch(_){}const p=pt(e);lx=p[0];ly=p[1];seg(lx,ly,lx+.1,ly)});
- ci.addEventListener('pointermove',e=>{if(!down)return;e.preventDefault();const p=pt(e);seg(lx,ly,p[0],p[1]);lx=p[0];ly=p[1];upd(false)});
- const end=()=>{if(!down)return;down=false;upd(true)};
+ ci.addEventListener('pointerdown',e=>{e.preventDefault();try{ci.setPointerCapture(e.pointerId)}catch(_){}const p=pt(e);tips.set(e.pointerId,p);seg(p[0],p[1],p[0]+.1,p[1])});
+ ci.addEventListener('pointermove',e=>{const l=tips.get(e.pointerId);if(!l)return;e.preventDefault();const p=pt(e);seg(l[0],l[1],p[0],p[1]);tips.set(e.pointerId,p);upd(false)});
+ const end=e=>{if(tips.delete(e.pointerId))upd(true)};
  ci.addEventListener('pointerup',end);ci.addEventListener('pointercancel',end);
  const intro=()=>{bub(`Обоји прстом слово ${show(cur())}. Прати испрекидану линију.`);R.replay()};
- const move=dir=>{li=(li+dir+P.length)%P.length;$('#tn').classList.remove('pulse');setup();intro()};
+ const move=dir=>{li=(li+dir+P.length)%P.length;setup();intro()};
  stage.querySelectorAll('.cray').forEach(b=>b.onclick=()=>{ink=b.dataset.c;stage.querySelectorAll('.cray').forEach(x=>x.classList.toggle('on',x===b));sfx.flip()});
- $('#tc').onclick=()=>{ci.getContext('2d').clearRect(0,0,W,H);if(cov)cov.fill(0);got=0;mt.style.width='0%'};
+ $('#tc').onclick=()=>{ci.getContext('2d').clearRect(0,0,W,H);reset()};
  $('#tp').onclick=()=>move(-1);$('#tn').onclick=()=>move(1);
  const ro=new ResizeObserver(()=>{const r=slate.getBoundingClientRect();if(Math.abs(r.width-W)>40||Math.abs(r.height-H)>40)setup()});
  R={replay:()=>say(`Ово је слово ${nm(cur())}. Обоји га прстом!`),stop:()=>ro.disconnect()};
