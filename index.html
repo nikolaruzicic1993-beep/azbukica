@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="sr-Cyrl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Азбукица</title>
+<meta name="claude:search" content="Азбукица је шарена игра за предшколце за учење српске ћирилице. Дете упознаје 30 слова уз слике и глас, тражи слово које чује, погађа прво слово речи, пуца балоне са словима, игра меморију парова и пише слова прстом. Изгледа као шарени буквар са дрвеним коцкама и совом водичем, уз звездице и налепнице као награду.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" media="print" onload="this.media='all'">
+<style>
+/* VOICE occasion: a bright, friendly toy for a preschooler
+   IDEA a colourful wooden-block bukvar with an owl teacher (сова Сава)
+   PICTURE the play area itself: big letter blocks, balloons, cards, a tracing slate
+   COLOUR sky-blue ground, white boards, toy-block colours, deep navy ink
+   TYPE Nunito 900 for letters, Nunito 700-800 for words
+   LAYOUT one screen: top bar, owl + speech bubble, play area filling the rest; same order on phone */
+:root{color-scheme:light;--ink:#1f2a44;--muted:#51607a;--soft:#eef3f8;--red:#ef476f;--orange:#f77f00;--yellow:#ffd23f;--green:#1fa968;--blue:#3a86ff;--purple:#8f5bea;--pink:#e0399b;--sh:0 5px 0 rgba(31,42,68,.2)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(#56bfff,#b6e7ff);color:var(--ink);font:700 17px/1.4 Nunito,system-ui,"Segoe UI",Roboto,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+svg{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="owl" viewBox="0 0 120 120">
+<ellipse cx="60" cy="114" rx="30" ry="5" fill="#1f2a44" opacity=".15"/>
+<path d="M30 36 24 12l24 16z" fill="#7a4a22"/><path d="M90 36 96 12 72 28z" fill="#7a4a22"/>
+<ellipse cx="60" cy="66" rx="38" ry="46" fill="#b8742f"/>
+<path d="M23 58q-11 26 7 44-2-22 5-38z" fill="#8d5524"/><path d="M97 58q11 26-7 44 2-22-5-38z" fill="#8d5524"/>
+<ellipse cx="60" cy="83" rx="24" ry="26" fill="#f6dfae"/>
+<path d="M49 79q4 5 8 0M63 79q4 5 8 0M56 90q4 5 8 0" stroke="#dcb877" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+<ellipse cx="60" cy="48" rx="35" ry="22" fill="#e2ad62"/>
+<circle cx="43" cy="47" r="16" fill="#fff"/><circle cx="77" cy="47" r="16" fill="#fff"/>
+<circle cx="45" cy="49" r="8" fill="#1f2a44"/><circle cx="75" cy="49" r="8" fill="#1f2a44"/>
+<circle cx="48" cy="45.5" r="2.8" fill="#fff"/><circle cx="78" cy="45.5" r="2.8" fill="#fff"/>
+<path d="M54 60h12l-6 11z" fill="#f77f00"/>
+<ellipse cx="49" cy="110" rx="8" ry="4" fill="#f77f00"/><ellipse cx="71" cy="110" rx="8" ry="4" fill="#f77f00"/>
+<path d="M36 22 60 12l24 10-24 10z" fill="#1f2a44"/><rect x="51" y="25" width="18" height="7" rx="2" fill="#1f2a44"/>
+<path d="M84 22v12" stroke="#ffd23f" stroke-width="2.6" stroke-linecap="round"/><circle cx="84" cy="36" r="3" fill="#ffd23f"/>
+</symbol></defs></svg>
+
+<div id="app">
+<style>
+#app{height:100%;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px;padding:10px 16px 8px;max-width:940px;width:100%;margin:0 auto}
+.ib{width:48px;height:48px;flex:none;border-radius:16px;background:#fff;display:grid;place-items:center;box-shadow:var(--sh);transition:transform .1s}
+.ib:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(31,42,68,.2)}
+.ib svg{width:26px;height:26px}
+.brand{flex:1;font:900 clamp(26px,6.5vw,36px)/1 Nunito,system-ui,sans-serif;color:#fff;text-shadow:0 3px 0 rgba(31,42,68,.28);letter-spacing:-.01em}
+.stars{display:flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:7px 14px 7px 10px;font-weight:900;font-size:21px;box-shadow:var(--sh);white-space:nowrap}
+.stars svg{width:26px;height:26px}
+.bump{animation:bump .5s}
+@keyframes bump{40%{scale:1.25}}
+.owl{overflow:visible}
+.owl.talk{animation:bob .32s ease-in-out infinite alternate}
+@keyframes bob{to{translate:0 -5px;rotate:-4deg}}
+.bubble{position:relative;background:#fff;border-radius:22px;padding:12px 16px;font-weight:800;font-size:18px;line-height:1.3;box-shadow:0 4px 0 rgba(31,42,68,.12)}
+.bubble::before{content:"";position:absolute;left:-11px;bottom:16px;border:11px solid transparent;border-right-color:#fff;border-left:0}
+</style>
+<header class="top">
+  <button class="ib" id="homeBtn" aria-label="Почетак" style="visibility:hidden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5V21h-6.5v-6h-5v6H3z" fill="currentColor"/></svg></button>
+  <div class="brand">Азбукица</div>
+  <div class="stars" id="stars" aria-label="Звездице"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z" fill="#ffc531" stroke="#e39b00" stroke-width="1.3" stroke-linejoin="round"/></svg><span id="starN">0</span></div>
+  <button class="ib" id="setBtn" aria-label="Подешавања за родитеље (држите дугме)"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><rect x="10.3" y="1.5" width="3.4" height="5" rx="1"/><rect x="10.3" y="1.5" width="3.4" height="5" rx="1" transform="rotate(45 12 12)"/><rect x="10.3" y="1.5" width="3.4" height="5" rx="1" transform="rotate(90 12 12)"/><rect x="10.3" y="1.5" width="3.4" height="5" rx="1" transform="rotate(135 12 12)"/><rect x="10.3" y="1.5" width="3.4" height="5" rx="1" transform="rotate(180 12 12)"/><rect x="10.3" y="1.5" width="3.4" height="5" rx="1" transform="rotate(225 12 12)"/><rect x="10.3" y="1.5" width="3.4" height="5" rx="1" transform="rotate(270 12 12)"/><rect x="10.3" y="1.5" width="3.4" height="5" rx="1" transform="rotate(315 12 12)"/><circle cx="12" cy="12" r="7"/></g><circle cx="12" cy="12" r="2.8" fill="#fff"/></svg></button>
+</header>
+
+<style>
+#home{flex:1;min-height:0;overflow:auto;padding:2px 16px 28px}
+.wrap{max-width:900px;margin:0 auto;display:grid;gap:16px}
+.hello{display:flex;align-items:flex-end;gap:14px}
+.hello>button{width:clamp(92px,24vw,128px);flex:none}
+.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(min-width:720px){.menu{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.gm{background:var(--c);color:#fff;border-radius:26px;padding:14px 14px 16px;text-align:left;display:grid;gap:2px;box-shadow:0 7px 0 rgba(31,42,68,.25),inset 0 -6px 0 rgba(0,0,0,.1);transition:transform .1s}
+.gm:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(31,42,68,.25)}
+.gm .art{height:76px;display:flex;align-items:center;gap:7px}
+.gm b{font-size:21px;font-weight:900;line-height:1.15}
+.gm .s{font-size:15px;font-weight:700;opacity:.95}
+.mb{width:46px;height:46px;border-radius:12px;background:#fff;color:var(--ink);display:grid;place-items:center;font:900 29px/1 Nunito,system-ui,sans-serif;box-shadow:0 3px 0 rgba(0,0,0,.15);rotate:var(--r,0deg)}
+.mb.dash{background:transparent;box-shadow:none;border:3px dashed rgba(255,255,255,.85);color:#fff;font-size:32px}
+.em{font-size:42px;line-height:1}
+.mi{width:42px;height:42px;color:#fff}
+.mi svg{width:100%;height:100%}
+.mbal{position:relative;width:36px;height:44px;border-radius:50% 50% 48% 48%/56% 56% 44% 44%;background:#fff;color:var(--ink);display:grid;place-items:center;font:900 21px/1 Nunito,system-ui,sans-serif}
+.mbal::after{content:"";position:absolute;top:100%;left:50%;width:2px;height:16px;background:rgba(255,255,255,.85)}
+.mcard{width:40px;height:52px;border-radius:9px;background:#fff;color:var(--red);display:grid;place-items:center;font:900 26px/1 Nunito,system-ui,sans-serif;box-shadow:0 3px 0 rgba(0,0,0,.15);rotate:var(--r,0deg)}
+.shelf{background:#fff;border-radius:24px;padding:14px 16px 16px}
+.shelf h2{margin:0 0 10px;font-size:20px;font-weight:900}
+.stk{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px}
+.st{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:27px;background:var(--soft);color:#b3c0cf;font-weight:900}
+.st.on{background:#fff4cc;box-shadow:inset 0 0 0 3px var(--yellow)}
+.shelf p{margin:10px 0 0;font-size:15px;color:var(--muted)}
+</style>
+<main id="home">
+ <div class="wrap">
+  <section class="hello">
+   <button id="helloOwl" aria-label="Сова Сава"><svg class="owl" viewBox="0 0 120 120"><use href="#owl"/></svg></button>
+   <div class="bubble">Здраво! Ја сам сова Сава. Изабери игру и учимо слова!</div>
+  </section>
+  <section class="menu" id="menu">
+   <button class="gm" data-id="abc" style="--c:var(--red)"><span class="art"><span class="mb" style="--r:-7deg">А</span><span class="mb">Б</span><span class="mb" style="--r:7deg">В</span></span><b>Азбука</b><span class="s">Упознај сва слова</span></button>
+   <button class="gm" data-id="find" style="--c:var(--blue)"><span class="art"><span class="mi"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></span><span class="mb">М</span><span class="mb" style="--r:6deg">С</span></span><b>Чуј и нађи</b><span class="s">Које слово чујеш?</span></button>
+   <button class="gm" data-id="first" style="--c:var(--green)"><span class="art"><span class="em">🍎</span><span class="mb" style="--r:-5deg">Ј</span></span><b>Прво слово</b><span class="s">Којим почиње реч?</span></button>
+   <button class="gm" data-id="balloon" style="--c:var(--purple)"><span class="art"><span class="mbal">М</span><span class="mbal" style="margin-top:-22px">А</span><span class="mbal">М</span></span><b>Балони</b><span class="s">Пукни право слово</span></button>
+   <button class="gm" data-id="mem" style="--c:var(--orange)"><span class="art"><span class="mcard" style="--r:-8deg">🐟</span><span class="mcard" style="--r:6deg">Р</span></span><b>Парови</b><span class="s">Слово и слика</span></button>
+   <button class="gm" data-id="trace" style="--c:var(--pink)"><span class="art"><span class="mb dash">А</span><span class="mi"><svg viewBox="0 0 24 24"><path d="M4 20l1-5L15.5 4.5a2.1 2.1 0 0 1 3 0l1 1a2.1 2.1 0 0 1 0 3L9 19z" fill="currentColor"/></svg></span></span><b>Пишем прстом</b><span class="s">Обоји слово</span></button>
+  </section>
+  <section class="shelf">
+   <h2>Моје налепнице</h2>
+   <div class="stk" id="stk"></div>
+   <p id="stkN">За сваких 5 звездица добијаш нову налепницу.</p>
+  </section>
+ </div>
+</main>
+
+<style>
+#game{flex:1;min-height:0;display:flex;flex-direction:column}
+.guide{display:flex;align-items:center;gap:12px;padding:0 16px 4px;max-width:940px;width:100%;margin:0 auto}
+.guide .owl{width:60px;flex:none}
+.guide .bubble{flex:1;font-size:17px;padding:10px 14px}
+.say{width:58px;height:58px;flex:none;border-radius:50%;background:var(--yellow);display:grid;place-items:center;box-shadow:0 5px 0 #d79e00}
+.say:active{transform:translateY(4px);box-shadow:0 1px 0 #d79e00}
+.say svg{width:30px;height:30px}
+.dots{display:flex;justify-content:center;gap:4px;min-height:24px;padding:2px 16px}
+.dots svg{width:22px;height:22px;opacity:.4;filter:grayscale(1)}
+.dots svg.on{opacity:1;filter:none}
+#stage{flex:1;min-height:0;overflow:auto;padding:8px 16px 20px;display:flex;flex-direction:column}
+.blk{position:relative;aspect-ratio:1;background:var(--c);color:var(--t);border-radius:24px;border:4px solid rgba(255,255,255,.4);font:900 clamp(44px,min(15vw,13vh),106px)/1 Nunito,system-ui,sans-serif;display:grid;place-items:center;text-shadow:0 3px 0 rgba(0,0,0,.14);box-shadow:0 8px 0 rgba(31,42,68,.25),inset 0 -8px 0 rgba(0,0,0,.1);transition:transform .1s,opacity .25s}
+.blk:active{transform:translateY(5px)}
+.blk.off{opacity:.3;filter:grayscale(.7)}
+.blk.yes{animation:joy .7s}
+.shake{animation:wob .4s}
+@keyframes joy{30%{scale:1.15;rotate:-6deg}60%{scale:1.1;rotate:6deg}}
+@keyframes wob{25%{rotate:-11deg}75%{rotate:11deg}}
+.q{margin:auto;width:100%;max-width:640px;display:flex;flex-direction:column;align-items:center;gap:clamp(12px,2.6vh,22px)}
+.opts{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:clamp(12px,3vw,20px);width:100%;max-width:min(640px,calc(var(--n) * 25vh))}
+.pic{width:clamp(130px,min(40vw,26vh),220px);aspect-ratio:1;border-radius:50%;background:#fff;font-size:clamp(70px,min(22vw,14vh),124px);line-height:1;display:grid;place-items:center;box-shadow:0 8px 0 rgba(31,42,68,.15)}
+.wd{background:#fff;border-radius:20px;padding:6px 22px;font:900 clamp(30px,8vw,50px)/1.2 Nunito,system-ui,sans-serif;letter-spacing:.03em;box-shadow:0 5px 0 rgba(31,42,68,.12)}
+.wd .f{color:var(--red)}
+.wd .qm{display:inline-block;min-width:.85em;text-align:center;background:#fff0b8;color:#d98a00;border-radius:10px;margin-right:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:12px;width:100%;max-width:820px;margin:auto}
+.grid .blk{font-size:clamp(30px,8vw,44px);border-radius:16px;border-width:3px;box-shadow:0 5px 0 rgba(31,42,68,.22)}
+.blk.seen::after{content:"★";position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;background:#fff;color:#f5a800;font-size:17px;line-height:24px;text-align:center;text-shadow:none;box-shadow:0 2px 0 rgba(31,42,68,.15)}
+.lc{margin:auto;width:100%;max-width:640px;display:grid;gap:16px;justify-items:center}
+.pair{display:flex;gap:clamp(12px,4vw,28px);align-items:center;justify-content:center}
+.pair .pic,.pair .bigl{width:clamp(118px,min(38vw,28vh),210px)}
+.bigl{display:flex;align-items:baseline;justify-content:center;gap:.06em;font-size:clamp(64px,min(21vw,15vh),124px)}
+.bigl small{font-size:.55em}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+.btn{min-height:52px;padding:10px 18px;border-radius:18px;background:#fff;font-weight:900;font-size:18px;display:inline-flex;align-items:center;gap:8px;box-shadow:var(--sh);transition:transform .1s}
+.btn:active{transform:translateY(4px)}
+.btn svg{width:22px;height:22px}
+.btn.go{background:var(--green);color:#fff}
+.pulse{animation:pulse .9s infinite;background:var(--yellow)}
+@keyframes pulse{50%{scale:1.14}}
+.done{margin:auto;text-align:center;display:grid;gap:10px;justify-items:center;background:#fff;border-radius:30px;padding:24px 26px 26px;box-shadow:0 8px 0 rgba(31,42,68,.15)}
+.done .cup{font-size:88px;line-height:1;animation:joy 1s}
+.done h2{margin:0;font-size:42px;font-weight:900;line-height:1.05}
+.done p{margin:0 0 6px;font-size:20px}
+.sky{position:relative;flex:1;min-height:340px;border-radius:26px;background:linear-gradient(#a8e1ff,#e9f8ff);overflow:hidden;box-shadow:inset 0 0 0 4px rgba(255,255,255,.7)}
+.sky::before{content:"";position:absolute;right:8%;top:16%;width:150px;height:56px;border-radius:40px;background:#fff;opacity:.8;box-shadow:-190px 110px 0 -8px rgba(255,255,255,.8)}
+.sky::after{content:"";position:absolute;left:0;right:0;bottom:0;height:20px;background:#6fcf5a;border-top:4px solid #58b848;z-index:2}
+.sky .tgt{position:absolute;left:12px;top:12px;width:78px;font-size:46px;border-radius:18px;z-index:3}
+.bal{position:absolute;left:0;top:0;will-change:transform;border-radius:50% 50% 48% 48%/56% 56% 44% 44%;background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.6) 0 9%,transparent 10%),var(--c);color:var(--t);font-family:Nunito,system-ui,sans-serif;font-weight:900;line-height:1;display:grid;place-items:center;text-shadow:0 2px 0 rgba(0,0,0,.14);box-shadow:inset -7px -9px 0 rgba(0,0,0,.12)}
+.bal::before{content:"";position:absolute;left:calc(50% - 6px);top:calc(100% - 3px);border:6px solid transparent;border-bottom-color:var(--c)}
+.bal::after{content:"";position:absolute;left:50%;top:calc(100% + 8px);width:2px;height:34px;background:rgba(31,42,68,.3)}
+.bal.pop{animation:pop .3s forwards}
+@keyframes pop{to{scale:1.7;opacity:0}}
+.mem{display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr));gap:10px;width:100%;max-width:min(540px,calc(var(--k) * 15vh));margin:auto}
+.mc{aspect-ratio:3/4;perspective:700px}
+.mc .in{position:relative;display:block;width:100%;height:100%;transition:transform .4s;transform-style:preserve-3d}
+.mc.open .in{transform:rotateY(180deg)}
+.mc .bk,.mc .fr{position:absolute;inset:0;border-radius:16px;display:grid;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.mc .bk{background:radial-gradient(circle,rgba(255,255,255,.28) 3px,transparent 4px) 0 0/18px 18px,var(--blue);color:#fff;font:900 34px/1 Nunito,system-ui,sans-serif;box-shadow:0 5px 0 rgba(31,42,68,.25)}
+.mc .fr{transform:rotateY(180deg);background:#fff;font-size:clamp(32px,9vw,54px);line-height:1;box-shadow:0 5px 0 rgba(31,42,68,.15)}
+.mc .fr b{font:900 clamp(36px,10vw,62px)/1 Nunito,system-ui,sans-serif;color:var(--red)}
+.mc.got .fr{background:#e6f9ee;box-shadow:inset 0 0 0 4px var(--green)}
+.tr{flex:1;display:flex;flex-direction:column;gap:10px;width:100%;max-width:720px;margin:0 auto;min-height:0}
+.slate{position:relative;flex:1;min-height:240px;background:#fff;border-radius:26px;box-shadow:0 6px 0 rgba(31,42,68,.15);touch-action:none;overflow:hidden}
+.slate canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.meter{height:16px;background:rgba(255,255,255,.65);border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--yellow),var(--orange));border-radius:99px;transition:width .2s}
+.tools{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}
+.tools .ib{width:46px;height:46px}
+.cray{width:42px;height:42px;flex:none;border-radius:50%;background:var(--c);box-shadow:0 4px 0 rgba(31,42,68,.22)}
+.cray.on{outline:4px solid #fff;outline-offset:2px}
+</style>
+<main id="game" hidden>
+ <div class="guide">
+  <svg class="owl" viewBox="0 0 120 120" aria-hidden="true"><use href="#owl"/></svg>
+  <div class="bubble" id="bub" aria-live="polite"></div>
+  <button class="say" id="again" aria-label="Чуј поново"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></button>
+ </div>
+ <div class="dots" id="dots"></div>
+ <div id="stage"></div>
+</main>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(31,42,68,.5);display:grid;place-items:center;padding:16px;z-index:40}
+.panel{background:#fff;border-radius:24px;width:100%;max-width:560px;max-height:100%;overflow:auto;padding:18px 18px 22px;user-select:text;-webkit-user-select:text}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.ph h2{margin:0;font-size:26px;font-weight:900}
+.ph .ib{background:var(--soft);box-shadow:none}
+.panel h3{margin:18px 0 8px;font-size:17px;font-weight:900}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-top:10px}
+.chip{height:44px;border-radius:12px;background:var(--soft);color:#8e9bb0;font:900 22px/1 Nunito,system-ui,sans-serif}
+.chip.on{background:var(--blue);color:#fff}
+.pre,.seg{display:flex;flex-wrap:wrap;gap:8px}
+.pre button,.seg button{min-height:44px;padding:8px 14px;border-radius:14px;background:var(--soft);font-weight:800;font-size:16px}
+.seg button.on{background:var(--ink);color:#fff}
+.hint{margin:8px 0;font-size:15px;color:var(--muted);font-weight:700}
+.btn.soft{background:var(--soft);box-shadow:none}
+.vsel{display:block;width:100%;min-height:48px;margin:0 0 10px;padding:8px 12px;border:2px solid #c9d5e3;border-radius:14px;background:#fff;color:var(--ink);font:700 16px Nunito,system-ui,sans-serif}
+.hold{animation:hold .9s linear forwards}
+@keyframes hold{to{box-shadow:0 0 0 7px var(--yellow)}}
+.btn.warn{background:#ffe8ec;color:#c2185b;box-shadow:none}
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+#fx i{position:absolute;top:-24px;width:11px;height:17px;border-radius:3px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translate(var(--x),112vh) rotate(600deg)}}
+#toast{position:fixed;left:50%;bottom:24px;translate:-50% 160px;background:#fff;border-radius:24px;padding:10px 22px;font-weight:900;font-size:21px;box-shadow:0 10px 30px rgba(31,42,68,.3);transition:translate .35s;z-index:60;display:flex;align-items:center;gap:10px;white-space:nowrap}
+#toast.show{translate:-50% 0}
+#toast span{font-size:46px;line-height:1}
+</style>
+<div id="set" class="ov" hidden>
+ <div class="panel" role="dialog" aria-modal="true" aria-labelledby="setH">
+  <div class="ph"><h2 id="setH">За родитеље</h2><button class="ib" id="setX" aria-label="Затвори"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div>
+  <h3>Која слова вежбамо</h3>
+  <div class="pre" id="pre"></div>
+  <div class="chips" id="chips"></div>
+  <p class="hint" id="selN"></p>
+  <h3>Колико слова се нуди за одговор</h3>
+  <div class="seg" id="segO"><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div>
+  <p class="hint">У игри Парови: 3, 4 или 6 парова.</p>
+  <h3>Изглед слова</h3>
+  <div class="seg" id="segL"><button data-v="0">Велика: А Б В</button><button data-v="1">Мала: а б в</button></div>
+  <h3>Глас и звуци</h3>
+  <div class="seg" id="segS"><button data-v="1">Укључени</button><button data-v="0">Искључени</button></div>
+  <h3>Брзина говора</h3>
+  <div class="seg" id="segR"><button data-v="0.7">Спорије</button><button data-v="0.85">Нормално</button><button data-v="1">Брже</button></div>
+  <p class="hint" id="vinfo"></p>
+  <select id="vsel" class="vsel" aria-label="Избор гласа" hidden></select>
+  <button class="btn soft" id="vtest">Пробај глас</button>
+  <h3>Напредак</h3>
+  <p class="hint" id="prog"></p>
+  <button class="btn warn" id="reset">Обриши звездице</button>
+ </div>
+</div>
+<div id="fx" aria-hidden="true"></div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const stage=$('#stage');
+const LET=[
+['А','а',[['авион','✈️'],['ананас','🍍'],['аутобус','🚌']]],
+['Б','бе',[['банана','🍌'],['балон','🎈'],['бубамара','🐞']]],
+['В','ве',[['воз','🚂'],['вук','🐺'],['ватра','🔥']]],
+['Г','ге',[['гитара','🎸'],['грожђе','🍇'],['гљива','🍄']]],
+['Д','де',[['дуга','🌈'],['делфин','🐬'],['дрво','🌳']]],
+['Ђ','ђе',[['ђеврек','🥯']]],
+['Е','е',[['екран','🖥️',1]]],
+['Ж','же',[['жаба','🐸'],['жирафа','🦒']]],
+['З','зе',[['зец','🐰'],['звезда','⭐'],['зебра','🦓']]],
+['И','и',[['игла','🪡'],['ирвас','🦌',1]]],
+['Ј','је',[['јабука','🍎'],['јаје','🥚'],['јеж','🦔']]],
+['К','ке',[['крава','🐄'],['кућа','🏠'],['кључ','🔑'],['коњ','🐴']]],
+['Л','ле',[['лав','🦁'],['лопта','⚽'],['лимун','🍋']]],
+['Љ','ље',[['љубав','❤️',1],['љубичаста','🟣',1]]],
+['М','ме',[['мачка','🐱'],['миш','🐭'],['мајмун','🐵'],['мед','🍯']]],
+['Н','не',[['нос','👃'],['наочаре','👓'],['новине','📰']]],
+['Њ','ње',[['њушка','🐽']]],
+['О','о',[['овца','🐑'],['око','👁️'],['облак','☁️']]],
+['П','пе',[['пас','🐶'],['пиле','🐥'],['патка','🦆'],['пица','🍕']]],
+['Р','ре',[['риба','🐟'],['ракета','🚀'],['ружа','🌹']]],
+['С','се',[['сунце','☀️'],['слон','🐘'],['сладолед','🍦']]],
+['Т','те',[['торта','🎂'],['трактор','🚜'],['тигар','🐯'],['телефон','📱']]],
+['Ћ','ће',[['ћуран','🦃']]],
+['У','у',[['уво','👂'],['уже','🪢',1]]],
+['Ф','фе',[['фока','🦭'],['фламинго','🦩']]],
+['Х','хе',[['хеликоптер','🚁'],['хлеб','🍞'],['хамбургер','🍔']]],
+['Ц','це',[['цвет','🌷'],['циркус','🎪',1]]],
+['Ч','че',[['чоколада','🍫'],['чарапа','🧦'],['чекић','🔨']]],
+['Џ','џе',[['џип','🚙']]],
+['Ш','ше',[['шаргарепа','🥕'],['шкољка','🐚'],['шешир','👒']]]
+];
+const UP=LET.map(l=>l[0]);
+const COLS=[['#ef476f','#fff'],['#f77f00','#fff'],['#ffd23f','#1f2a44'],['#1fa968','#fff'],['#3a86ff','#fff'],['#8f5bea','#fff'],['#e0399b','#fff'],['#0096c7','#fff']];
+const idx=u=>UP.indexOf(u);
+const col=u=>COLS[Math.max(0,idx(u))%COLS.length];
+const nm=u=>LET[idx(u)][1];
+const words=u=>LET[idx(u)][2];
+const ex=u=>words(u)[0];
+/* речи чија слика може да збуни (дете види јелена, а реч је „ирвас“) не користе се у играма погађања */
+const clearW=u=>{const c=words(u).filter(w=>!w[2]);return c.length?c:words(u)};
+const low=u=>u.toLowerCase();
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const STK=['🐶','🐱','🦊','🐼','🐨','🦁','🐯','🐸','🐵','🐧','🦄','🐙','🦖','🐢','🐬','🦋','🐝','🐞','🐳','🦒'];
+const PER=5;
+const PRAISE=['Браво!','Одлично!','Супер!','Тако је!','Свака част!','Баш си паметан!'];
+const PRESETS=[['Сва слова',UP],['Самогласници',['А','Е','И','О','У']],['За почетак',['А','Е','И','О','У','М','Т','П','С','Л','Н']],['Посебна српска',['Ђ','Ј','Љ','Њ','Ћ','Џ']]];
+const IC={
+ spk:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>',
+ l:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" stroke="currentColor" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ r:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" stroke="currentColor" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ star:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z" fill="#ffc531" stroke="#e39b00" stroke-width="1.3" stroke-linejoin="round"/></svg>',
+ pen:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L15.5 4.5a2.1 2.1 0 0 1 3 0l1 1a2.1 2.1 0 0 1 0 3L9 19z" fill="currentColor"/></svg>',
+ erase:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15.5 12.5 6l6 6L11 19.5H7z" fill="currentColor"/><path d="M9 21h12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+ grid:'<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></g></svg>',
+ more:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ home:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5V21h-6.5v-6h-5v6H3z" fill="currentColor"/></svg>'
+};
+const LATM={'А':'A','Б':'B','В':'V','Г':'G','Д':'D','Ђ':'Đ','Е':'E','Ж':'Ž','З':'Z','И':'I','Ј':'J','К':'K','Л':'L','Љ':'Lj','М':'M','Н':'N','Њ':'Nj','О':'O','П':'P','Р':'R','С':'S','Т':'T','Ћ':'Ć','У':'U','Ф':'F','Х':'H','Ц':'C','Ч':'Č','Џ':'Dž','Ш':'Š'};
+const TTS='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
+const KEY='azbukica-v1';
+let S={stars:0,seen:[],sel:UP.slice(),opts:3,sound:true,lower:false,rate:0.85,voice:'',miss:{}};
+let V=null,latin=false,AC=null,R={},sayId=0,last='',curU=null;
+const T=[];
+const later=(f,ms)=>{T.push(setTimeout(f,ms))};
+const rnd=n=>Math.floor(Math.random()*n);
+const pick=a=>a[rnd(a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const show=u=>S.lower?low(u):u;
+const upw=w=>S.lower?w:w.toUpperCase();
+const zv=(n,acc)=>{const a=n%10,b=n%100;if(a===1&&b!==11)return acc?'звездицу':'звездица';if(a>=2&&a<=4&&(b<12||b>14))return 'звездице';return 'звездица'};
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(d){
+ let o=null;
+ if(d&&typeof d.stars==='number')o=d;
+ else{try{o=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}}
+ if(o&&typeof o==='object')Object.assign(S,o);
+ S.sel=(Array.isArray(S.sel)?S.sel:[]).filter(u=>UP.includes(u));
+ if(S.sel.length<3)S.sel=UP.slice();
+ if(!Array.isArray(S.seen))S.seen=[];
+ if(![2,3,4].includes(S.opts))S.opts=3;
+ if(!S.miss||typeof S.miss!=='object')S.miss={};
+ if(typeof S.voice!=='string')S.voice='';
+}
+function missAdd(u,d){S.miss[u]=Math.max(0,Math.min(5,(S.miss[u]||0)+d));if(!S.miss[u])delete S.miss[u];save()}
+
+/* ---------- говор ---------- */
+function lat(s){return [...s].map(c=>{const U=c.toUpperCase(),m=LATM[U];if(!m)return c;return c===U?m:m.toLowerCase()}).join('')}
+const vl=v=>(v.lang||'').replace('_','-').toLowerCase();
+/* српски ћирилични > српски латинични > хрватски > босански; у оквиру језика предност имају „природни“ гласови */
+function vScore(v){
+ const l=vl(v),n=(v.name||'').toLowerCase();let s;
+ if(/^sr/.test(l))s=/latn/.test(l)?80:100;else if(/^hr/.test(l))s=60;else if(/^bs/.test(l))s=55;else return -1;
+ if(/natural|neural|enhanced|premium|wavenet|online|побољшан/.test(n))s+=15;
+ if(/google/.test(n))s+=5;
+ return s;
+}
+function cands(){let vs=[];try{vs=speechSynthesis.getVoices()||[]}catch(e){}return vs.filter(v=>vScore(v)>=0).sort((a,b)=>vScore(b)-vScore(a))}
+function pickV(){
+ if(!TTS)return;
+ const c=cands();
+ V=(S.voice&&c.find(v=>v.name===S.voice))||c[0]||null;
+ latin=!!V&&(!/^sr/.test(vl(V))||/latn/.test(vl(V)));
+ voiceInfo();
+}
+function voiceInfo(){
+ const el=$('#vinfo'),sel=$('#vsel');if(!el)return;
+ const c=TTS?cands():[];
+ sel.hidden=c.length<2;
+ sel.innerHTML='<option value="">Најбољи (аутоматски)</option>'+c.map(v=>`<option></option>`).join('');
+ c.forEach((v,i)=>{const o=sel.options[i+1];o.value=v.name;o.textContent=`${v.name} (${vl(v)})`});
+ sel.value=S.voice&&c.some(v=>v.name===S.voice)?S.voice:'';
+ if(!TTS){el.textContent='Овај прегледач не може да говори. Упутства стоје у облачићу поред сове, па их прочитајте детету.';return}
+ if(V&&/^sr/.test(vl(V))){el.textContent='Глас: '+V.name+' (српски).';return}
+ if(V){el.textContent='Српски глас није пронађен, користи се '+V.name+'. Изговор је скоро исти.';return}
+ el.textContent='Српски глас није пронађен на уређају. У подешавањима телефона (претварање текста у говор) преузмите српски или хрватски глас, па поново отворите игру. Ако и даље ћути, прочитајте детету текст из облачића.';
+}
+function owl(on){document.querySelectorAll('.owl').forEach(o=>o.classList.toggle('talk',on))}
+function say(t,done){
+ const my=++sayId;let fired=false;
+ const fin=()=>{if(fired||my!==sayId)return;fired=true;owl(false);if(done)done()};
+ if(!S.sound||!TTS){if(done)later(fin,1100);return}
+ try{
+  if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();
+  if(speechSynthesis.paused)speechSynthesis.resume();
+  const u=new SpeechSynthesisUtterance(latin?lat(t):t);
+  if(V){u.voice=V;u.lang=V.lang}else u.lang='sr-RS';
+  u.rate=S.rate;u.pitch=1.08;u.onend=fin;u.onerror=fin;
+  curU=u; /* Chrome понекад „заборави“ исказ без референце и не јави крај */
+  owl(true);speechSynthesis.speak(u);
+  later(fin,1800+t.length*95/S.rate);
+ }catch(e){later(fin,1100)}
+}
+
+/* ---------- звуци ---------- */
+function tone(fs,dur,type,gap,vol){
+ if(!S.sound)return;
+ try{
+  AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+  if(AC.state==='suspended')AC.resume();
+  const t0=AC.currentTime;
+  fs.forEach((f,k)=>{const o=AC.createOscillator(),g=AC.createGain(),t=t0+k*gap;o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.2,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+.05)});
+ }catch(e){}
+}
+const sfx={ok:()=>tone([523,659,784,1047],.22,'triangle',.08),bad:()=>tone([300,220],.2,'sine',.11),pop:()=>tone([700,1250],.09,'square',.035,.09),flip:()=>tone([560],.08,'triangle',0,.15),win:()=>tone([523,659,784,1047,1319],.3,'triangle',.1)};
+
+/* ---------- заједничко ---------- */
+function bub(t){$('#bub').textContent=t}
+function dots(n,k){$('#dots').innerHTML=n?Array.from({length:n},(_,i)=>IC.star.replace('<svg','<svg class="'+(i<k?'on':'')+'"')).join(''):''}
+function blk(u,cls){const c=col(u);return `<button class="blk ${cls||''}" data-u="${u}" style="--c:${c[0]};--t:${c[1]}" aria-label="слово ${nm(u)}">${show(u)}</button>`}
+function hl(w,hide){const W=upw(w);return `<span class="${hide?'qm':'f'}">${hide?'?':W.charAt(0)}</span>${W.slice(1)}`}
+function shake(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+function confetti(n){
+ const fx=$('#fx');
+ for(let i=0;i<(n||26);i++){const d=document.createElement('i');d.style.left=rnd(100)+'%';d.style.background=pick(COLS)[0];d.style.animationDelay=(Math.random()*.3).toFixed(2)+'s';d.style.setProperty('--x',(rnd(200)-100)+'px');fx.appendChild(d);setTimeout(()=>d.remove(),2100)}
+}
+let toastT=0;
+function toast(icon,text){const t=$('#toast');t.innerHTML='<span></span><b></b>';t.firstChild.textContent=icon;t.lastChild.textContent=text;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
+function addStars(n){
+ const before=Math.floor(S.stars/PER);S.stars+=n;save();
+ $('#starN').textContent=S.stars;const st=$('#stars');st.classList.remove('bump');void st.offsetWidth;st.classList.add('bump');
+ const after=Math.floor(S.stars/PER);
+ if(after>before&&after<=STK.length)setTimeout(()=>{toast(STK[after-1],'Нова налепница!');sfx.win()},900);
+}
+const pool=()=>S.sel.length>=3?S.sel:UP;
+/* слова на којима је грешио долазе чешће */
+function target(){
+ const all=pool(),p=all.length>1?all.filter(u=>u!==last):all;
+ const w=p.map(u=>1+Math.min(4,S.miss[u]||0));let r=Math.random()*w.reduce((a,b)=>a+b,0);
+ for(let i=0;i<p.length;i++){r-=w[i];if(r<0){last=p[i];return last}}
+ last=p[p.length-1];return last;
+}
+function choices(t,n){let o=shuf(pool().filter(u=>u!==t));if(o.length<n-1)o=o.concat(shuf(UP.filter(u=>u!==t&&!o.includes(u))));return shuf([t,...o.slice(0,n-1)])}
+function finish(n,again){
+ sfx.win();confetti(60);dots(0);bub('Браво! Успео си!');
+ stage.innerHTML=`<div class="done"><div class="cup">🏆</div><h2>Браво!</h2><p>Освојио си ${n} ${zv(n,true)}.</p><div class="row"><button class="btn go" id="ag">${IC.more}Још једном</button><button class="btn" id="hm">${IC.home}Друга игра</button></div></div>`;
+ $('#ag').onclick=again;$('#hm').onclick=()=>go('home');
+ R={replay:()=>say(`Браво! Освојио си ${n} ${zv(n,true)}!`)};R.replay();
+}
+
+/* ---------- навигација ---------- */
+function stopAll(){
+ if(R.stop)R.stop();R={};
+ T.splice(0).forEach(clearTimeout);sayId++;owl(false);
+ if(TTS)try{speechSynthesis.cancel()}catch(e){}
+}
+function go(id,arg){
+ stopAll();
+ const home=id==='home';
+ $('#home').hidden=!home;$('#game').hidden=home;
+ $('#homeBtn').style.visibility=home?'hidden':'visible';
+ if(home){renderHome();return}
+ stage.innerHTML='';dots(0);
+ const G={abc:()=>arg?card(arg):grid(),find:()=>quiz('find'),first:()=>quiz('first'),balloon:balloon,mem:mem,trace:()=>trace(arg)};
+ G[id]();
+}
+function renderHome(){
+ const n=Math.floor(S.stars/PER);
+ $('#stk').innerHTML=STK.map((s,i)=>i<n?`<span class="st on">${s}</span>`:'<span class="st">?</span>').join('');
+ const left=(n+1)*PER-S.stars;
+ $('#stkN').textContent=n>=STK.length?'Скупио си све налепнице. Прави шампион!':`Још ${left} ${zv(left)} до нове налепнице.`;
+ $('#starN').textContent=S.stars;
+}
+
+/* ---------- Азбука ---------- */
+function grid(){
+ bub('Додирни слово да чујеш како се зове.');
+ R={replay:()=>say('Додирни слово да чујеш како се зове.')};R.replay();
+ stage.innerHTML=`<div class="grid">${UP.map(u=>blk(u,S.seen.includes(u)?'seen':'')).join('')}</div>`;
+ stage.querySelectorAll('.grid .blk').forEach(b=>b.onclick=()=>card(b.dataset.u));
+}
+function card(u){
+ let wi=0;const c=col(u),i=idx(u);
+ if(!S.seen.includes(u)){S.seen.push(u);addStars(1)}
+ const draw=()=>{
+  const w=words(u)[wi];
+  bub(`${show(u)} као ${upw(w[0])}`);
+  stage.innerHTML=`<div class="lc"><div class="pair"><button class="blk bigl" id="bl" style="--c:${c[0]};--t:${c[1]}" aria-label="слово ${nm(u)}">${u}<small>${low(u)}</small></button><button class="pic" id="pc" aria-label="${w[0]}">${w[1]}</button></div>
+  <button class="wd" id="wdb">${hl(w[0])}</button>
+  <div class="row">${words(u).length>1?`<button class="btn" id="mw">${IC.more}Још реч</button>`:''}<button class="btn go" id="wr">${IC.pen}Пиши</button></div>
+  <div class="row"><button class="ib" id="pv" aria-label="Претходно слово">${IC.l}</button><button class="btn soft" id="all">${IC.grid}Сва слова</button><button class="ib" id="nx" aria-label="Следеће слово">${IC.r}</button></div></div>`;
+  $('#bl').onclick=()=>say(nm(u));
+  $('#pc').onclick=()=>{shake($('#pc'));say(w[0])};
+  $('#wdb').onclick=()=>say(w[0]);
+  if($('#mw'))$('#mw').onclick=()=>{wi=(wi+1)%words(u).length;draw()};
+  $('#wr').onclick=()=>go('trace',u);
+  $('#pv').onclick=()=>card(UP[(i+UP.length-1)%UP.length]);
+  $('#nx').onclick=()=>card(UP[(i+1)%UP.length]);
+  $('#all').onclick=grid;
+  R={replay:()=>say(`${cap(nm(u))}. ${cap(nm(u))}, као ${w[0]}.`)};R.replay();
+ };
+ draw();
+}
+
+/* ---------- Чуј и нађи / Прво слово ---------- */
+function quiz(mode){
+ const total=8;let i=0,earned=0;
+ R={busy:false,replay:()=>{}};
+ dots(total,0);
+ const next=()=>{
+  if(i>=total){finish(earned,()=>go(mode));return}
+  R.busy=false;
+  const t=target(),opts=choices(t,S.opts),w=pick(clearW(t)),voice=S.sound&&TTS;let wrong=false;
+  if(mode==='find'){
+   bub(voice?'Слушај и додирни слово које чујеш.':`Пронађи слово ${show(t)} (прочитајте детету наглас).`);
+   R.replay=()=>say(`Пронађи слово ${nm(t)}.`);
+  }else{
+   bub(voice?'Којим словом почиње ова реч?':`Којим словом почиње реч ${upw(w[0])}?`);
+   R.replay=()=>say(`${cap(w[0])}. Којим словом почиње ${w[0]}?`);
+  }
+  stage.innerHTML=`<div class="q">${mode==='first'?`<button class="pic" id="pic" aria-label="${w[0]}">${w[1]}</button><div class="wd" id="wd">${hl(w[0],true)}</div>`:''}<div class="opts" style="--n:${opts.length===4?2:opts.length}">${opts.map(u=>blk(u)).join('')}</div></div>`;
+  if(mode==='first')$('#pic').onclick=()=>{if(!R.busy){shake($('#pic'));say(w[0])}};
+  const bs=[...stage.querySelectorAll('.opts .blk')];
+  bs.forEach(b=>b.onclick=()=>{
+   if(R.busy||b.classList.contains('off'))return;
+   const u=b.dataset.u;
+   if(u===t){
+    R.busy=true;b.classList.add('yes');bs.forEach(x=>{if(x!==b)x.classList.add('off')});
+    if(!wrong)missAdd(t,-1);
+    sfx.ok();confetti();earned++;addStars(1);i++;dots(total,i);
+    const pr=pick(PRAISE);
+    if(mode==='first'){$('#wd').innerHTML=hl(w[0]);say(`${pr} ${cap(w[0])} почиње словом ${nm(t)}.`,()=>later(next,350))}
+    else say(`${pr} То је ${nm(t)}, као ${ex(t)[0]}.`,()=>later(next,350));
+   }else{
+    if(!wrong)missAdd(t,1);wrong=true;
+    b.classList.add('off');shake(b);sfx.bad();
+    say(mode==='find'?`То је ${nm(u)}. Пронађи ${nm(t)}!`:`То је ${nm(u)}. Слушај: ${w[0]}. Пробај опет!`);
+   }
+  });
+  R.replay();
+ };
+ next();
+}
+
+/* ---------- Балони ---------- */
+function balloon(){
+ const t=target(),goal=8,bs=[];let got=0,run=true,raf=0,lt=0,acc=0,miss=0,missed=false,lastX=-999;
+ const others=(pool().length>1?pool():UP).filter(u=>u!==t);
+ R={replay:()=>say(`Пукни балоне са словом ${nm(t)}!`),stop:()=>{run=false;cancelAnimationFrame(raf)}};
+ bub(`Пукни само балоне са словом ${show(t)}!`);
+ stage.innerHTML=`<div class="sky" id="sky"><button class="blk tgt" id="tgt" style="--c:${col(t)[0]};--t:${col(t)[1]}" aria-label="слово ${nm(t)}">${show(t)}</button></div>`;
+ dots(goal,0);
+ const sky=$('#sky');$('#tgt').onclick=()=>R.replay();
+ const spawn=()=>{
+  const W=sky.clientWidth,H=sky.clientHeight;if(!W)return;
+  const isT=miss>=2||Math.random()<.45;miss=isT?0:miss+1;
+  const u=isT?t:pick(others),c=pick(COLS),sz=Math.round(Math.max(66,Math.min(100,W/4.6)));
+  const b=document.createElement('button');b.className='bal';b.textContent=show(u);b.setAttribute('aria-label','балон '+nm(u));
+  b.style.cssText=`--c:${c[0]};--t:${c[1]};width:${sz}px;height:${Math.round(sz*1.18)}px;font-size:${Math.round(sz*.52)}px`;
+  let x=Math.random()*(W-sz);for(let k=0;k<6&&Math.abs(x-lastX)<sz*1.1;k++)x=Math.random()*(W-sz);lastX=x;
+  const o={el:b,u,x,y:H+6,v:H/(5.2+Math.random()*2.6),ph:Math.random()*6,sz,dead:false};
+  b.addEventListener('pointerdown',e=>{e.preventDefault();hit(o)});
+  sky.appendChild(b);bs.push(o);
+ };
+ const hit=o=>{
+  if(o.dead||!run)return;
+  if(o.u===t){
+   o.dead=true;o.el.classList.add('pop');sfx.pop();got++;dots(goal,got);setTimeout(()=>o.el.remove(),320);
+   if(got>=goal){run=false;if(!missed)missAdd(t,-1);addStars(3);confetti(50);later(()=>finish(3,()=>go('balloon')),800)}
+   else if(got%3===0)say(pick(PRAISE));
+  }else{shake(o.el);sfx.bad();if(!missed){missed=true;missAdd(t,1)}say(`То је ${nm(o.u)}. Тражимо ${nm(t)}!`)}
+ };
+ const loop=ts=>{
+  if(!run)return;
+  const dt=lt?Math.min(.05,(ts-lt)/1000):0;lt=ts;acc+=dt;
+  if(acc>1.05){acc=0;spawn()}
+  for(const o of bs){if(o.dead)continue;o.y-=o.v*dt;o.ph+=dt*2.2;o.el.style.transform=`translate(${(o.x+Math.sin(o.ph)*10).toFixed(1)}px,${o.y.toFixed(1)}px)`;if(o.y<-o.sz*1.8){o.dead=true;o.el.remove()}}
+  for(let k=bs.length-1;k>=0;k--)if(bs[k].dead&&!bs[k].el.isConnected)bs.splice(k,1);
+  raf=requestAnimationFrame(loop);
+ };
+ R.replay();spawn();raf=requestAnimationFrame(loop);
+}
+
+/* ---------- Парови ---------- */
+function mem(){
+ const np=S.opts===2?3:S.opts===3?4:6;
+ let ls=shuf(pool()).slice(0,np);
+ if(ls.length<np)ls=ls.concat(shuf(UP.filter(u=>!ls.includes(u))).slice(0,np-ls.length));
+ const cards=shuf(ls.flatMap(u=>{const w=pick(clearW(u));return [{u,k:'l',w},{u,k:'p',w}]}));
+ let open=[],found=0,lock=false;
+ R={replay:()=>say('Нађи парове. Слово и слику која почиње тим словом.')};
+ bub('Окрени две карте: слово и слику која почиње тим словом.');
+ dots(np,0);
+ stage.innerHTML=`<div class="mem" style="--k:${cards.length===6?3:4}">${cards.map((c,i)=>`<button class="mc" data-i="${i}" aria-label="карта"><span class="in"><span class="bk">?</span><span class="fr">${c.k==='l'?`<b>${show(c.u)}</b>`:c.w[1]}</span></span></button>`).join('')}</div>`;
+ const els=[...stage.querySelectorAll('.mc')];
+ els.forEach((el,i)=>el.onclick=()=>{
+  if(lock||el.classList.contains('open'))return;
+  const c=cards[i];el.classList.add('open');sfx.flip();open.push(i);
+  const lab=c.k==='l'?nm(c.u):c.w[0];
+  if(open.length<2){say(lab);return}
+  lock=true;const a=open[0],b=open[1];open=[];const A=cards[a],B=cards[b];
+  if(A.u===B.u&&A.k!==B.k){
+   say(lab,()=>{
+    els[a].classList.add('got');els[b].classList.add('got');sfx.ok();found++;dots(np,found);
+    const w=A.w[0];
+    if(found===np){addStars(3);confetti(50);say(`${cap(nm(A.u))}, као ${w}! Нашао си све парове!`,()=>finish(3,()=>go('mem')))}
+    else{confetti(16);lock=false;say(`${pick(PRAISE)} ${cap(nm(A.u))}, као ${w}.`)}
+   });
+  }else{
+   say(lab,()=>later(()=>{els[a].classList.remove('open');els[b].classList.remove('open');lock=false},600));
+  }
+ });
+ R.replay();
+}
+
+/* ---------- Пишем прстом ---------- */
+function trace(start){
+ const base=UP.filter(u=>pool().includes(u));
+ const P=start&&!base.includes(start)?UP:base;
+ let li=Math.max(0,P.indexOf(start));
+ const CR=['#ef476f','#f77f00','#1fa968','#3a86ff'];let ink=CR[3];
+ stage.innerHTML=`<div class="tr"><div class="slate" id="slate"><canvas id="cg"></canvas><canvas id="ci" aria-label="Табла за писање"></canvas></div><div class="meter"><i id="mt"></i></div>
+ <div class="tools"><button class="ib" id="tp" aria-label="Претходно слово">${IC.l}</button>${CR.map(c=>`<button class="cray${c===ink?' on':''}" data-c="${c}" style="--c:${c}" aria-label="Бојица"></button>`).join('')}<button class="ib" id="tc" aria-label="Обриши">${IC.erase}</button><button class="ib" id="tn" aria-label="Следеће слово">${IC.r}</button></div></div>`;
+ const slate=$('#slate'),cg=$('#cg'),ci=$('#ci'),mt=$('#mt'),CELL=6,GOAL=.72;
+ let W=0,H=0,mask=null,cov=null,cols=0,rows=0,total=0,got=0,brush=20,done=false,down=false,lx=0,ly=0;
+ const cur=()=>P[li];
+ const setup=()=>{
+  const r=slate.getBoundingClientRect();W=Math.round(r.width);H=Math.round(r.height);if(W<20||H<20)return;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  [cg,ci].forEach(c=>{c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);c.getContext('2d').setTransform(dpr,0,0,dpr,0,0)});
+  const ch=show(cur()),F=s=>`900 ${s}px Nunito, system-ui, sans-serif`,g=cg.getContext('2d');
+  let fs=Math.min(W*1.1,H);g.font=F(fs);let m=g.measureText(ch);
+  let asc=m.actualBoundingBoxAscent||fs*.72,des=m.actualBoundingBoxDescent||0;
+  const sc=Math.min(1,W*.84/m.width,H*.8/(asc+des));
+  if(sc<1){fs*=sc;g.font=F(fs);m=g.measureText(ch);asc=m.actualBoundingBoxAscent||fs*.72;des=m.actualBoundingBoxDescent||0}
+  const x=W/2,y=H/2+(asc-des)/2;
+  g.textAlign='center';g.textBaseline='alphabetic';
+  g.fillStyle='#e3effa';g.fillText(ch,x,y);
+  g.setLineDash([fs*.035,fs*.03]);g.lineWidth=Math.max(2,fs*.014);g.strokeStyle='#8fa9c6';g.strokeText(ch,x,y);g.setLineDash([]);
+  const mk=document.createElement('canvas');mk.width=W;mk.height=H;const k=mk.getContext('2d');
+  k.font=g.font;k.textAlign='center';k.textBaseline='alphabetic';k.fillStyle='#000';k.fillText(ch,x,y);
+  const d=k.getImageData(0,0,W,H).data;
+  cols=Math.ceil(W/CELL);rows=Math.ceil(H/CELL);mask=new Uint8Array(cols*rows);cov=new Uint8Array(cols*rows);total=0;got=0;done=false;
+  for(let rr=0;rr<rows;rr++)for(let cc=0;cc<cols;cc++){const px=Math.min(W-1,cc*CELL+3),py=Math.min(H-1,rr*CELL+3);if(d[(py*W+px)*4+3]>110){mask[rr*cols+cc]=1;total++}}
+  brush=Math.max(16,fs*.12);mt.style.width='0%';
+ };
+ const mark=(x,y)=>{
+  const rad=brush*.6,c0=Math.max(0,Math.floor((x-rad)/CELL)),c1=Math.min(cols-1,Math.floor((x+rad)/CELL)),r0=Math.max(0,Math.floor((y-rad)/CELL)),r1=Math.min(rows-1,Math.floor((y+rad)/CELL));
+  for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){const n=r*cols+c;if(mask[n]&&!cov[n]){const dx=c*CELL+3-x,dy=r*CELL+3-y;if(dx*dx+dy*dy<=rad*rad){cov[n]=1;got++}}}
+ };
+ const seg=(x0,y0,x1,y1)=>{
+  if(!mask)return;
+  const c=ci.getContext('2d');c.strokeStyle=ink;c.lineWidth=brush;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();
+  const n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)/(CELL/2)));for(let k=0;k<=n;k++)mark(x0+(x1-x0)*k/n,y0+(y1-y0)*k/n);
+ };
+ const win=()=>{sfx.ok();confetti(40);addStars(1);$('#tn').classList.add('pulse');say(`${pick(PRAISE)} Написао си слово ${nm(cur())}!`)};
+ const upd=fin=>{const p=total?got/total:0;mt.style.width=Math.min(100,p/GOAL*100)+'%';if(!done&&((fin&&p>=GOAL)||p>=.9)){done=true;win()}};
+ const pt=e=>{const r=ci.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+ ci.addEventListener('pointerdown',e=>{e.preventDefault();down=true;try{ci.setPointerCapture(e.pointerId)}catch(_){}const p=pt(e);lx=p[0];ly=p[1];seg(lx,ly,lx+.1,ly)});
+ ci.addEventListener('pointermove',e=>{if(!down)return;e.preventDefault();const p=pt(e);seg(lx,ly,p[0],p[1]);lx=p[0];ly=p[1];upd(false)});
+ const end=()=>{if(!down)return;down=false;upd(true)};
+ ci.addEventListener('pointerup',end);ci.addEventListener('pointercancel',end);
+ const intro=()=>{bub(`Обоји прстом слово ${show(cur())}. Прати испрекидану линију.`);R.replay()};
+ const move=dir=>{li=(li+dir+P.length)%P.length;$('#tn').classList.remove('pulse');setup();intro()};
+ stage.querySelectorAll('.cray').forEach(b=>b.onclick=()=>{ink=b.dataset.c;stage.querySelectorAll('.cray').forEach(x=>x.classList.toggle('on',x===b));sfx.flip()});
+ $('#tc').onclick=()=>{ci.getContext('2d').clearRect(0,0,W,H);if(cov)cov.fill(0);got=0;mt.style.width='0%'};
+ $('#tp').onclick=()=>move(-1);$('#tn').onclick=()=>move(1);
+ const ro=new ResizeObserver(()=>{const r=slate.getBoundingClientRect();if(Math.abs(r.width-W)>40||Math.abs(r.height-H)>40)setup()});
+ R={replay:()=>say(`Ово је слово ${nm(cur())}. Обоји га прстом!`),stop:()=>ro.disconnect()};
+ intro();ro.observe(slate);
+ let drew=false;ci.addEventListener('pointerdown',()=>{drew=true});
+ if(document.fonts&&document.fonts.load)document.fonts.load('900 100px Nunito','АБВ').then(()=>{if(R.stop&&!drew&&document.fonts.check('900 20px Nunito','А'))setup()}).catch(()=>{});
+}
+
+/* ---------- подешавања ---------- */
+function segOn(id,val){$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===String(val)))}
+function renderSet(){
+ $('#pre').innerHTML=PRESETS.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');
+ $('#chips').innerHTML=UP.map(u=>`<button class="chip${S.sel.includes(u)?' on':''}" data-u="${u}" aria-pressed="${S.sel.includes(u)}">${u}</button>`).join('');
+ $('#selN').textContent=`Изабрано ${S.sel.length} од 30 слова. Најмање 3.`;
+ segOn('#segO',S.opts);segOn('#segL',S.lower?1:0);segOn('#segS',S.sound?1:0);segOn('#segR',S.rate);
+ voiceInfo();
+ const hard=UP.filter(u=>S.miss[u]).sort((a,b)=>S.miss[b]-S.miss[a]).slice(0,8);
+ $('#prog').textContent=`Звездица: ${S.stars}. Упознатих слова у Азбуци: ${S.seen.length} од 30. `+(hard.length?`Слова која му још иду теже (долазе чешће): ${hard.join(', ')}.`:'Још нема слова на којима греши.');
+}
+let armed=0;
+function closeSet(){$('#set').hidden=true;$('#starN').textContent=S.stars;if(!$('#home').hidden)renderHome()}
+function segBind(id,fn){$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;fn(b.dataset.v);save();renderSet()}}
+function bind(){
+ $('#menu').onclick=e=>{const b=e.target.closest('.gm');if(b)go(b.dataset.id)};
+ $('#homeBtn').onclick=()=>go('home');
+ $('#again').onclick=()=>{if(R.replay&&!R.busy)R.replay()};
+ $('#helloOwl').onclick=()=>say('Здраво! Ја сам сова Сава. Изабери игру, па хајде да учимо слова!');
+ /* родитељска брава: подешавања се отварају тек кад се дугме држи 1 секунду */
+ const sb=$('#setBtn');let holdT=0;
+ const openSet=()=>{holdT=0;sb.classList.remove('hold');pickV();renderSet();$('#set').hidden=false};
+ sb.addEventListener('pointerdown',()=>{sb.classList.add('hold');clearTimeout(holdT);holdT=setTimeout(openSet,900)});
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=>sb.addEventListener(ev,()=>{if(!holdT)return;clearTimeout(holdT);holdT=0;sb.classList.remove('hold');toast('🔒','Родитељи: држите дугме')}));
+ sb.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openSet()}});
+ document.addEventListener('contextmenu',e=>e.preventDefault());
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&TTS)try{speechSynthesis.cancel()}catch(e){}});
+ $('#vsel').onchange=e=>{S.voice=e.target.value;save();pickV();say('Здраво! Овако звучи овај глас.')};
+ $('#setX').onclick=closeSet;
+ $('#set').onclick=e=>{if(e.target.id==='set')closeSet()};
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#set').hidden)closeSet()});
+ $('#pre').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.sel=PRESETS[+b.dataset.i][1].slice();save();renderSet()};
+ $('#chips').onclick=e=>{
+  const b=e.target.closest('.chip');if(!b)return;const u=b.dataset.u;
+  if(S.sel.includes(u)){if(S.sel.length<=3){shake(b);return}S.sel=S.sel.filter(x=>x!==u)}
+  else S.sel=UP.filter(x=>x===u||S.sel.includes(x));
+  save();renderSet();
+ };
+ segBind('#segO',v=>{S.opts=+v});
+ segBind('#segL',v=>{S.lower=v==='1'});
+ segBind('#segS',v=>{S.sound=v==='1';if(!S.sound&&TTS)try{speechSynthesis.cancel()}catch(e){}});
+ segBind('#segR',v=>{S.rate=+v;say('Овако ћу говорити.')});
+ $('#vtest').onclick=()=>{pickV();say('Здраво! Ја сам сова Сава. А, бе, ве, ге, де.')};
+ $('#reset').onclick=()=>{
+  const b=$('#reset');
+  if(Date.now()-armed<4000){S.stars=0;S.seen=[];S.miss={};save();armed=0;b.textContent='Обриши звездице';renderSet();renderHome();return}
+  armed=Date.now();b.textContent='Сигурно? Додирни још једном';
+  setTimeout(()=>{if(Date.now()-armed>=4000)b.textContent='Обриши звездице'},4100);
+ };
+ if(TTS){pickV();try{speechSynthesis.onvoiceschanged=pickV}catch(e){}}
+}
+function start(d){load(d);bind();go('home')}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
