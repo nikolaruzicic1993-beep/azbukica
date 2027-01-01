@@ -1055,6 +1055,22 @@
         grid-template-columns: repeat(4, auto);
         align-content: center;
       }
+
+      .q {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        justify-items: center;
+      }
+
+      .q .pic {
+        width: 100px;
+        font-size: 56px;
+      }
+
+      .q .opts {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+      }
     }
   </style>
 
@@ -1288,6 +1304,7 @@
     <p class="hint" id="vinfo"></p>
     <select id="vsel" class="vsel" aria-label="Избор гласа" hidden></select>
     <button class="btn soft" id="vtest">Пробај глас</button>
+    <p class="hint"><a href="zvuk/izvori.txt" target="_blank">Ко је снимио гласове</a></p>
     <h3>Напредак</h3>
     <p class="hint" id="prog"></p>
     <button class="btn warn" id="reset">Обриши звездице</button>
@@ -1302,43 +1319,51 @@
   const stage = $('#stage');
 
   const LET = [
-    ['А', 'а', [['авион', '✈️'], ['ананас', '🍍'], ['аутобус', '🚌']]],
-    ['Б', 'бе', [['банана', '🍌'], ['балон', '🎈'], ['бубамара', '🐞']]],
+    ['А', 'а', [['авион', '✈️'], ['аутобус', '🚌'], ['ауто', '🚗'], ['ананас', '🍍']]],
+    ['Б', 'бе', [['бресква', '🍑'], ['болница', '🏥'], ['банана', '🍌'], ['балон', '🎈'], ['бубамара', '🐞']]],
     ['В', 'ве', [['воз', '🚂'], ['вук', '🐺'], ['ватра', '🔥']]],
-    ['Г', 'ге', [['гитара', '🎸'], ['грожђе', '🍇'], ['гљива', '🍄']]],
-    ['Д', 'де', [['дуга', '🌈'], ['делфин', '🐬'], ['дрво', '🌳']]],
-    ['Ђ', 'ђе', [['ђеврек', '🥯']]],
-    ['Е', 'е', [['екран', '🖥️', 1]]],
+    ['Г', 'ге', [['грожђе', '🍇'], ['гитара', '🎸'], ['гљива', '🍄']]],
+    ['Д', 'де', [['дрво', '🌳'], ['деда', '👴'], ['дуга', '🌈'], ['делфин', '🐬']]],
+    ['Ђ', 'ђе', [['ђеврек', '🥯'], ['ђак', '🎒', 1]]],
+    ['Е', 'е', [['Европа', '🌍', 1], ['екран', '🖥️', 1]]],
     ['Ж', 'же', [['жаба', '🐸'], ['жирафа', '🦒']]],
-    ['З', 'зе', [['зец', '🐰'], ['звезда', '⭐'], ['зебра', '🦓']]],
-    ['И', 'и', [['игла', '🪡'], ['ирвас', '🦌', 1]]],
+    ['З', 'зе', [['звезда', '⭐'], ['зец', '🐰'], ['зуб', '🦷'], ['зебра', '🦓']]],
+    ['И', 'и', [['игла', '🪡'], ['ирвас', '🦌', 1], ['интернет', '🌐', 1]]],
     ['Ј', 'је', [['јабука', '🍎'], ['јаје', '🥚'], ['јеж', '🦔']]],
-    ['К', 'ке', [['крава', '🐄'], ['кућа', '🏠'], ['кључ', '🔑'], ['коњ', '🐴']]],
-    ['Л', 'ле', [['лав', '🦁'], ['лопта', '⚽'], ['лимун', '🍋']]],
+    ['К', 'ке', [['крава', '🐄'], ['кућа', '🏠'], ['кључ', '🔑'], ['коњ', '🐴'], ['књига', '📖'], ['киша', '🌧️']]],
+    ['Л', 'ле', [['лептир', '🦋'], ['лимун', '🍋'], ['лав', '🦁'], ['лопта', '⚽']]],
     ['Љ', 'ље', [['љубав', '❤️', 1], ['љубичаста', '🟣', 1]]],
-    ['М', 'ме', [['мачка', '🐱'], ['миш', '🐭'], ['мајмун', '🐵'], ['мед', '🍯']]],
-    ['Н', 'не', [['нос', '👃'], ['наочаре', '👓'], ['новине', '📰']]],
+    ['М', 'ме', [['мачка', '🐱'], ['миш', '🐭'], ['млеко', '🥛'], ['месец', '🌙'], ['мајмун', '🐵'], ['мед', '🍯']]],
+    ['Н', 'не', [['нос', '👃'], ['наочари', '👓'], ['новине', '📰'], ['нога', '🦵']]],
     ['Њ', 'ње', [['њушка', '🐽']]],
-    ['О', 'о', [['овца', '🐑'], ['око', '👁️'], ['облак', '☁️']]],
-    ['П', 'пе', [['пас', '🐶'], ['пиле', '🐥'], ['патка', '🦆'], ['пица', '🍕']]],
-    ['Р', 'ре', [['риба', '🐟'], ['ракета', '🚀'], ['ружа', '🌹']]],
-    ['С', 'се', [['сунце', '☀️'], ['слон', '🐘'], ['сладолед', '🍦']]],
-    ['Т', 'те', [['торта', '🎂'], ['трактор', '🚜'], ['тигар', '🐯'], ['телефон', '📱']]],
-    ['Ћ', 'ће', [['ћуран', '🦃']]],
-    ['У', 'у', [['уво', '👂'], ['уже', '🪢', 1]]],
-    ['Ф', 'фе', [['фока', '🦭'], ['фламинго', '🦩']]],
-    ['Х', 'хе', [['хеликоптер', '🚁'], ['хлеб', '🍞'], ['хамбургер', '🍔']]],
-    ['Ц', 'це', [['цвет', '🌷'], ['циркус', '🎪', 1]]],
-    ['Ч', 'че', [['чоколада', '🍫'], ['чарапа', '🧦'], ['чекић', '🔨']]],
-    ['Џ', 'џе', [['џип', '🚙']]],
-    ['Ш', 'ше', [['шаргарепа', '🥕'], ['шкољка', '🐚'], ['шешир', '👒']]]
+    ['О', 'о', [['овца', '🐑'], ['облак', '☁️'], ['острво', '🏝️'], ['очи', '👀'], ['око', '👁️']]],
+    ['П', 'пе', [['пчела', '🐝'], ['птица', '🐦'], ['парадајз', '🍅'], ['пас', '🐶'], ['пиле', '🐥'], ['патка', '🦆'], ['пица', '🍕']]],
+    ['Р', 'ре', [['риба', '🐟'], ['рука', '✋'], ['рак', '🦀'], ['ракета', '🚀'], ['ружа', '🌹']]],
+    ['С', 'се', [['сунце', '☀️'], ['сир', '🧀'], ['свиња', '🐷'], ['слон', '🐘'], ['сладолед', '🍦']]],
+    ['Т', 'те', [['торта', '🎂'], ['телефон', '📱'], ['телевизор', '📺'], ['трактор', '🚜'], ['тигар', '🐯']]],
+    ['Ћ', 'ће', [['ћерка', '👧', 1], ['ћуран', '🦃']]],
+    ['У', 'у', [['уста', '👄'], ['уво', '👂'], ['уже', '🪢', 1]]],
+    ['Ф', 'фе', [['фабрика', '🏭'], ['фока', '🦭'], ['фламинго', '🦩']]],
+    ['Х', 'хе', [['хлеб', '🍞'], ['хаљина', '👗'], ['хеликоптер', '🚁'], ['хамбургер', '🍔']]],
+    ['Ц', 'це', [['цвет', '🌷'], ['ципеле', '👞'], ['циркус', '🎪', 1]]],
+    ['Ч', 'че', [['чоколада', '🍫'], ['чамац', '🛶'], ['чарапа', '🧦'], ['чекић', '🔨']]],
+    ['Џ', 'џе', [['џип', '🚙'], ['џунгла', '🌴', 1]]],
+    ['Ш', 'ше', [['школа', '🏫'], ['шешир', '👒'], ['шаргарепа', '🥕'], ['шкољка', '🐚']]]
   ];
+
+  /* речи без снимка чита глас уређаја; кад додаш zvuk/<реч>.mp3, обриши реч одавде */
+  const NOREC = new Set((
+    'ананас банана балон бубамара гитара гљива дуга делфин ђеврек екран жирафа зебра игла ирвас јеж ' +
+    'лав лопта љубичаста мајмун мед око пас пиле патка пица ракета ружа слон сладолед трактор тигар ' +
+    'ћуран уво уже фока фламинго хеликоптер хамбургер циркус чарапа чекић џип шаргарепа шкољка'
+  ).split(' '));
+  const rec = (k) => !NOREC.has(k);
 
   console.assert(
     LET.length === 30 &&
-    LET.every(([u, , ws]) => ws.every(([w]) =>
-      /^[а-шђјљњћџ]+$/.test(w) && w[0].toUpperCase() === u)),
-    'LET: реч није ћирилична или не почиње својим словом'
+    LET.every(([u, , ws]) => ws.some(([w]) => rec(w)) && ws.every(([w]) =>
+      /^[А-Ша-шђјљњћџ]+$/.test(w) && w[0].toUpperCase() === u)),
+    'LET: реч није ћирилична, не почиње својим словом, или слово нема ниједну снимљену реч'
   );
   const UP = LET.map((l) => l[0]);
 
@@ -1356,7 +1381,12 @@
   const idx = (u) => UP.indexOf(u);
   const col = (u) => COLS[Math.max(0, idx(u)) % COLS.length];
   const nm = (u) => LET[idx(u)][1];
-  const words = (u) => LET[idx(u)][2];
+
+  /* кад уређај нема српски глас, користе се само снимљене речи */
+  const words = (u) => {
+    const ws = LET[idx(u)][2];
+    return V || !S.sound ? ws : ws.filter(([w]) => rec(w));
+  };
   const ex = (u) => words(u)[0];
 
   /* речи чија слика може да збуни (дете види јелена, а реч је „ирвас“) не користе се у играма погађања */
@@ -1545,26 +1575,63 @@
     });
     sel.value = S.voice && c.some((v) => v.name === S.voice) ? S.voice : '';
     if (!TTS) {
-      el.textContent = 'Овај прегледач не може да говори. Упутства стоје у облачићу поред сове, па их прочитајте детету.';
+      el.textContent = 'Слова и речи изговара снимљен глас. Упутства овај прегледач не може да чита, па их прочитајте детету из облачића.';
       return;
     }
     if (V && /^sr/.test(vl(V))) {
-      el.textContent = 'Глас: ' + V.name + ' (српски).';
+      el.textContent = 'Слова и већину речи изговара снимљен глас, а остало чита ' + V.name + ' (српски).';
       return;
     }
     if (V) {
       el.textContent =
-        'Српски глас није пронађен, користи се ' + V.name + '. Изговор је скоро исти.';
+        'Слова и већину речи изговара снимљен глас. Српски глас није пронађен, па остало чита ' + V.name + '.';
       return;
     }
-    el.textContent = 'Српски глас није пронађен на уређају. У подешавањима телефона (претварање текста у говор) преузмите српски или хрватски глас, па поново отворите игру. Ако и даље ћути, прочитајте детету текст из облачића.';
+    el.textContent = 'Слова и речи изговара снимљен глас. Да би се чула и упутства и још речи, у подешавањима телефона (претварање текста у говор) преузмите српски или хрватски глас, па поново отворите игру.';
   }
 
   function owl(on) {
     document.querySelectorAll('.owl').forEach((o) => o.classList.toggle('talk', on));
   }
 
-  function say(t, done) {
+  const player = new Audio();
+
+  /* iPhone пушта снимке тек пошто је плејер једном покренут самим додиром */
+  document.addEventListener('click', () => player.load(), { once: true, capture: true });
+
+  function hush() {
+    player.pause();
+    try {
+      if (speechSynthesis.speaking || speechSynthesis.pending) {
+        speechSynthesis.cancel();
+      }
+    } catch (e) {}
+  }
+
+  function speak(t, end) {
+    if (!TTS) return;
+    try {
+      if (speechSynthesis.paused) speechSynthesis.resume();
+      const u = new SpeechSynthesisUtterance(latin ? lat(t) : t);
+      if (V) {
+        u.voice = V;
+        u.lang = V.lang;
+      } else {
+        u.lang = 'sr-RS';
+      }
+      u.rate = S.rate;
+      u.pitch = 1.08;
+      u.onend = end;
+      u.onerror = end;
+
+      /* Chrome понекад „заборави“ исказ без референце и не јави крај */
+      curU = u;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  /* clips: слова и речи из zvuk/, са уводом који чита глас уређаја; ако неки снимак фали, глас чита цео текст t */
+  function say(t, clips, intro, done) {
     /* прекинут говор ипак мора да настави игру, иначе остане закључана */
     while (pend) {
       const p = pend;
@@ -1583,34 +1650,43 @@
       if (done) done();
     };
 
-    if (!S.sound || !TTS) {
+    hush();
+    if (!S.sound) {
       if (done) later(fin, 1100);
       return;
     }
-    try {
-      if (speechSynthesis.speaking || speechSynthesis.pending) {
-        speechSynthesis.cancel();
-      }
-      if (speechSynthesis.paused) speechSynthesis.resume();
-      const u = new SpeechSynthesisUtterance(latin ? lat(t) : t);
-      if (V) {
-        u.voice = V;
-        u.lang = V.lang;
-      } else {
-        u.lang = 'sr-RS';
-      }
-      u.rate = S.rate;
-      u.pitch = 1.08;
-      u.onend = fin;
-      u.onerror = fin;
+    owl(true);
+    later(fin, 1800 + t.length * 95 / S.rate);
+    if (!clips || !clips.every(rec)) {
+      speak(t, fin);
+      return;
+    }
 
-      /* Chrome понекад „заборави“ исказ без референце и не јави крај */
-      curU = u;
-      owl(true);
-      speechSynthesis.speak(u);
-      later(fin, 1800 + t.length * 95 / S.rate);
-    } catch (e) {
-      later(fin, 1100);
+    let failed = false;
+    const fail = () => {
+      if (failed || my !== sayId) return;
+      failed = true;
+      if (!V) bub(t);
+      speak(t, fin);
+    };
+
+    const play = (k) => {
+      if (my !== sayId || document.hidden) return;
+      if (k === clips.length) {
+        fin();
+        return;
+      }
+      player.src = `zvuk/${clips[k]}.mp3`;
+      player.playbackRate = S.rate / .85;
+      player.onended = () => later(() => play(k + 1), 200);
+      player.onerror = fail;
+      player.play().catch((e) => e.name !== 'AbortError' && fail());
+    };
+
+    if (intro && V) {
+      speak(intro, () => play(0));
+    } else {
+      play(0);
     }
   }
 
@@ -1779,11 +1855,7 @@
     sayId++;
     pend = null;
     owl(false);
-    if (TTS) {
-      try {
-        speechSynthesis.cancel();
-      } catch (e) {}
-    }
+    hush();
   }
 
   function go(id, arg) {
@@ -1866,12 +1938,12 @@
           </div>
         </div>
       `;
-      $('#bl').onclick = () => say(nm(u));
+      $('#bl').onclick = () => say(nm(u), [u]);
       $('#pc').onclick = () => {
         shake($('#pc'));
-        say(w[0]);
+        say(w[0], [w[0]]);
       };
-      $('#wdb').onclick = () => say(w[0]);
+      $('#wdb').onclick = () => say(w[0], [w[0]]);
       if ($('#mw')) {
         $('#mw').onclick = () => {
           wi = (wi + 1) % words(u).length;
@@ -1882,7 +1954,7 @@
       $('#pv').onclick = () => card(UP[(i + UP.length - 1) % UP.length]);
       $('#nx').onclick = () => card(UP[(i + 1) % UP.length]);
       $('#all').onclick = grid;
-      R = { replay: () => say(`${cap(nm(u))}. ${cap(nm(u))}, као ${w[0]}.`) };
+      R = { replay: () => say(`${cap(nm(u))}. ${cap(nm(u))}, као ${w[0]}.`, [u, w[0]]) };
       R.replay();
     };
 
@@ -1909,7 +1981,7 @@
       const t = target();
       const opts = choices(t, S.opts);
       const w = pick(clearW(t));
-      const voice = S.sound && TTS && V;
+      const voice = S.sound;
       let wrong = false;
       if (mode === 'find') {
         bub(
@@ -1917,10 +1989,14 @@
             ? 'Слушај и додирни слово које чујеш.'
             : `Пронађи слово ${show(t)} (прочитајте детету наглас).`
         );
-        R.replay = () => say(`Пронађи слово ${nm(t)}.`);
+        R.replay = () => say(`Пронађи слово ${nm(t)}.`, [t], 'Пронађи слово');
       } else {
         bub(voice ? 'Којим словом почиње ова реч?' : `Којим словом почиње реч ${upw(w[0])}?`);
-        R.replay = () => say(`${cap(w[0])}. Којим словом почиње ${w[0]}?`);
+        R.replay = () => say(
+          `${cap(w[0])}. Којим словом почиње ${w[0]}?`,
+          [w[0]],
+          'Којим словом почиње'
+        );
       }
       stage.innerHTML = `
         <div class="q">
@@ -1937,7 +2013,7 @@
         $('#pic').onclick = () => {
           if (!R.busy) {
             shake($('#pic'));
-            say(w[0]);
+            say(w[0], [w[0]]);
           }
         };
       }
@@ -1960,9 +2036,19 @@
           const pr = pick(PRAISE);
           if (mode === 'first') {
             $('#wd').innerHTML = hl(w[0]);
-            say(`${pr} ${cap(w[0])} почиње словом ${nm(t)}.`, () => later(next, 350));
+            say(
+              `${pr} ${cap(w[0])} почиње словом ${nm(t)}.`,
+              [w[0], t],
+              pr,
+              () => later(next, 350)
+            );
           } else {
-            say(`${pr} То је ${nm(t)}, као ${ex(t)[0]}.`, () => later(next, 350));
+            say(
+              `${pr} То је ${nm(t)}, као ${ex(t)[0]}.`,
+              [t, ex(t)[0]],
+              pr,
+              () => later(next, 350)
+            );
           }
         } else {
           if (!wrong) missAdd(t, 1);
@@ -1970,11 +2056,11 @@
           b.classList.add('off');
           shake(b);
           sfx.bad();
-          say(
-            mode === 'find'
-              ? `То је ${nm(u)}. Пронађи ${nm(t)}!`
-              : `То је ${nm(u)}. Слушај: ${w[0]}. Пробај опет!`
-          );
+          if (mode === 'find') {
+            say(`То је ${nm(u)}. Пронађи ${nm(t)}!`, [t], 'Пронађи слово');
+          } else {
+            say(`То је ${nm(u)}. Слушај: ${w[0]}. Пробај опет!`, [w[0]], 'Пробај опет! Слушај:');
+          }
         }
       });
       R.replay();
@@ -1999,7 +2085,7 @@
     let lastX = -999;
     const others = (pool().length > 1 ? pool() : UP).filter((u) => u !== t);
     R = {
-      replay: () => say(`Пукни балоне са словом ${nm(t)}!`),
+      replay: () => say(`Пукни балоне са словом ${nm(t)}!`, [t], 'Пукни балоне са словом'),
       stop: () => {
         run = false;
         cancelAnimationFrame(raf);
@@ -2079,7 +2165,7 @@
           missed = true;
           missAdd(t, 1);
         }
-        say(`То је ${nm(o.u)}. Тражимо ${nm(t)}!`);
+        say(`То је ${nm(o.u)}. Тражимо ${nm(t)}!`, [t], 'Тражимо слово');
       }
     };
 
@@ -2153,8 +2239,9 @@
       sfx.flip();
       open.push(i);
       const lab = c.k === 'l' ? nm(c.u) : c.w[0];
+      const clip = [c.k === 'l' ? c.u : c.w[0]];
       if (open.length < 2) {
-        say(lab);
+        say(lab, clip);
         return;
       }
       lock = true;
@@ -2164,7 +2251,7 @@
       const A = cards[a];
       const B = cards[b];
       if (A.u === B.u && A.k !== B.k) {
-        say(lab, () => {
+        say(lab, clip, '', () => {
           els[a].classList.add('got');
           els[b].classList.add('got');
           sfx.ok();
@@ -2174,17 +2261,21 @@
           if (found === np) {
             addStars(3);
             confetti(50);
-            say(`${cap(nm(A.u))}, као ${w}! Нашао си све парове!`, () => finish(3, () => go(
-              'mem'
-            )));
+            say(
+              `${cap(nm(A.u))}, као ${w}! Нашао си све парове!`,
+              [A.u, w],
+              'Нашао си све парове!',
+              () => finish(3, () => go('mem'))
+            );
           } else {
             confetti(16);
             lock = false;
-            say(`${pick(PRAISE)} ${cap(nm(A.u))}, као ${w}.`);
+            const pr = pick(PRAISE);
+            say(`${pr} ${cap(nm(A.u))}, као ${w}.`, [A.u, w], pr);
           }
         });
       } else {
-        say(lab, () => later(() => {
+        say(lab, clip, '', () => later(() => {
           els[a].classList.remove('open');
           els[b].classList.remove('open');
           lock = false;
@@ -2363,7 +2454,8 @@
       confetti(40);
       addStars(1);
       $('#tn').classList.add('pulse');
-      say(`${pick(PRAISE)} Написао си слово ${nm(cur())}!`);
+      const pr = `${pick(PRAISE)} Написао си слово`;
+      say(`${pr} ${nm(cur())}!`, [cur()], pr);
     };
 
     const upd = (fin) => {
@@ -2436,7 +2528,7 @@
       if (Math.abs(r.width - W) > 40 || Math.abs(r.height - H) > 40) setup();
     });
     R = {
-      replay: () => say(`Ово је слово ${nm(cur())}. Обоји га прстом!`),
+      replay: () => say(`Ово је слово ${nm(cur())}. Обоји га прстом!`, [cur()], 'Обоји прстом слово'),
       stop: () => ro.disconnect()
     };
     intro();
@@ -2545,11 +2637,7 @@
     });
     document.addEventListener('contextmenu', (e) => e.preventDefault());
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden && TTS) {
-        try {
-          speechSynthesis.cancel();
-        } catch (e) {}
-      }
+      if (document.hidden) hush();
     });
     $('#vsel').onchange = (e) => {
       S.voice = e.target.value;
@@ -2595,19 +2683,19 @@
     });
     segBind('#segS', (v) => {
       S.sound = v === '1';
-      if (!S.sound && TTS) {
-        try {
-          speechSynthesis.cancel();
-        } catch (e) {}
-      }
+      if (!S.sound) hush();
     });
     segBind('#segR', (v) => {
       S.rate = +v;
-      say('Овако ћу говорити.');
+      say('Овако ћу говорити.', ['авион'], 'Овако ћу говорити:');
     });
     $('#vtest').onclick = () => {
       pickV();
-      say('Здраво! Ја сам сова Сава. А, бе, ве, ге, де.');
+      say(
+        'Здраво! Ја сам сова Сава. А, бе, ве, ге, де.',
+        ['А', 'Б', 'В', 'Г', 'Д'],
+        'Здраво! Ја сам сова Сава.'
+      );
     };
     $('#reset').onclick = () => {
       const b = $('#reset');

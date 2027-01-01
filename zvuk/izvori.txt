@@ -1,0 +1,31 @@
+СНИМЦИ ИЗГОВОРА У ИГРИ „АЗБУКИЦА“
+
+Сви снимци су исечени, изједначени по гласноћи и претворени у MP3.
+Хвала свима који су их снимили и поделили!
+
+СЛОВА (30)
+Глас: Михаило Симић, 2007
+Извор: GCompris (KDE), https://invent.kde.org/education/gcompris-data (voices/sr/alphabet)
+Лиценца: GNU GPL, https://www.gnu.org/licenses/gpl-3.0.html
+
+РЕЧИ (61)
+авион, ауто, аутобус, болница, бресква, ватра, воз, вук, грожђе, деда, дрво, звезда,
+зец, зуб, интернет, јабука, јаје, киша, кључ, књига, коњ, крава, кућа, лептир, лимун,
+љубав, мачка, месец, миш, млеко, наочари, новине, нога, нос, облак, овца, острво, очи,
+парадајз, птица, пчела, рак, риба, рука, свиња, сир, сунце, телевизор, телефон, торта,
+ћерка, уста, фабрика, хаљина, хлеб, цвет, ципеле, чамац, чоколада, шешир, школа
+Глас: Саша Вићентијевић, © 2009 Association Shtooka
+Извор: Shtooka, збирка „srp-balm-sasha“, http://shtooka.net/
+Лиценца: CC BY 3.0 US, https://creativecommons.org/licenses/by/3.0/us/
+
+ОСТАЛЕ РЕЧИ (Викимедијина остава)
+жаба: Nikola Smolenski, CC BY-SA 3.0, http://creativecommons.org/licenses/by-sa/3.0/
+  https://commons.wikimedia.org/wiki/File:Sr-Zxaba.ogg
+њушка: Whitelilyfairy, јавно власништво
+  https://commons.wikimedia.org/wiki/File:Hr-njuska.oga
+џунгла: Whitelilyfairy, јавно власништво
+  https://commons.wikimedia.org/wiki/File:Hr-džungla.ogg
+ђак: Whitelilyfairy, јавно власништво
+  https://commons.wikimedia.org/wiki/File:Hr-đak.ogg
+Европа: Acamicamacaraca, CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0
+  https://commons.wikimedia.org/wiki/File:Sr-Evropa.oga
